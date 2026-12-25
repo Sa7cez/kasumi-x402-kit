@@ -1,0 +1,101 @@
+{
+  "name": "FlowPulse Heartbeat",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## FlowPulse heartbeat\n1. Create a monitor in FlowPulse and copy its heartbeat URL (`.../hb/<token>`).\n2. Set the n8n environment variable `FLOWPULSE_HEARTBEAT_URL` to that full URL.\n3. Keep the Schedule Trigger in the workflow that must run on time. The Error Trigger reports failed executions with `?status=fail`.",
+        "height": 240,
+        "width": 380,
+        "color": 5
+      },
+      "id": "4d5e6f70-8192-4c0d-9e2f-3a4b5c6d7e8f",
+      "name": "FlowPulse Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-460, 0]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "0f1a2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.FLOWPULSE_HEARTBEAT_URL}}?status=ok",
+        "options": {}
+      },
+      "id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "name": "Send FlowPulse Heartbeat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {},
+      "id": "2b3c4d5e-6f70-4a8b-9c0d-1e2f3a4b5c6d",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 220]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.FLOWPULSE_HEARTBEAT_URL}}?status=fail",
+        "options": {}
+      },
+      "id": "3c4d5e6f-7081-4b9c-8d1e-2f3a4b5c6d7e",
+      "name": "Report Workflow Failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 220]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send FlowPulse Heartbeat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Report Workflow Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8c2f5a10-3b4d-4e6f-9a1b-2c3d4e5f6a7b",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

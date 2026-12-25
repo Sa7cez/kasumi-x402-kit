@@ -1,0 +1,59 @@
+name: "MiniApp Preflight Check"
+description: "Run deterministic Telegram Mini App launch preflight checks via MiniApp Preflight."
+author: "Kasumi Lab"
+branding:
+  icon: "check-circle"
+  color: "blue"
+inputs:
+  url:
+    description: "Public https:// URL of the Telegram Mini App to audit"
+    required: true
+  bot_username:
+    description: "Optional Telegram bot username (e.g. my_app_bot)"
+    required: false
+    default: ""
+  fail_below:
+    description: "Fail the workflow if preflight score is below this integer (0-100)"
+    required: false
+    default: "0"
+outputs:
+  score:
+    description: "Preflight score (0-100)"
+    value: ${{ steps.preflight.outputs.score }}
+  grade:
+    description: "Preflight letter grade"
+    value: ${{ steps.preflight.outputs.grade }}
+  report_url:
+    description: "Shareable report permalink URL"
+    value: ${{ steps.preflight.outputs.report_url }}
+runs:
+  using: "composite"
+  steps:
+    - name: Run MiniApp Preflight
+      id: preflight
+      shell: bash
+      env:
+        TARGET_URL: ${{ inputs.url }}
+        BOT_USERNAME: ${{ inputs.bot_username }}
+        FAIL_BELOW: ${{ inputs.fail_below }}
+      run: |
+        set -euo pipefail
+        PAYLOAD=$(python3 -c 'import json, os; print(json.dumps({"url": os.environ["TARGET_URL"], "bot_username": os.environ["BOT_USERNAME"]}))')
+        RESP=$(curl -sS -w "\n%{http_code}" -H "Content-Type: application/json" -d "$PAYLOAD" "https://miniapp.kasumi-lab.duckdns.org/v1/free-check")
+        CODE=$(echo "$RESP" | tail -n1)
+        BODY=$(echo "$RESP" | sed '$d')
+        echo "$BODY"
+        if [ "$CODE" != "200" ] && [ "$CODE" != "429" ]; then
+          echo "MiniApp Preflight HTTP $CODE" >&2
+          exit 1
+        fi
+        SCORE=$(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(d.get("score", d.get("report",{}).get("score", 0)))' <<< "$BODY")
+        GRADE=$(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(d.get("grade", d.get("report",{}).get("grade", "")))' <<< "$BODY")
+        REPORT=$(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(d.get("report_url", d.get("existing_report_url", "")))' <<< "$BODY")
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
+        echo "report_url=$REPORT" >> "$GITHUB_OUTPUT"
+        if [ "${FAIL_BELOW:-0}" -gt 0 ] && [ "$SCORE" -lt "$FAIL_BELOW" ]; then
+          echo "Score $SCORE is below fail_below=$FAIL_BELOW" >&2
+          exit 1
+        fi
