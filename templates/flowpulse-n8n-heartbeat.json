@@ -3,16 +3,29 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## FlowPulse heartbeat\n1. Create a monitor in FlowPulse and copy its heartbeat URL (`.../hb/<token>`).\n2. Set the n8n environment variable `FLOWPULSE_HEARTBEAT_URL` to that full URL.\n3. Keep the Schedule Trigger in the workflow that must run on time. The Error Trigger reports failed executions with `?status=fail`.",
-        "height": 240,
-        "width": 380,
-        "color": 5
+        "content": "### How it works\nFlowPulse watches a scheduled workflow and alerts you in Telegram when an expected run is overdue.\nThe Schedule Trigger sends a heartbeat with `?status=ok`; the Error Trigger reports failures with `?status=fail`.\nA monitor activates on the first successful heartbeat, so no alert fires before the workflow has run once.\n\n### Setup\n1. Create a FlowPulse monitor at https://flowpulse.kasumi-lab.duckdns.org/ and copy its heartbeat URL (`https://flowpulse.kasumi-lab.duckdns.org/hb/<token>`).\n2. In n8n, set the environment variable `FLOWPULSE_HEARTBEAT_URL` to that full URL (keep the token out of node parameters).\n3. Adjust the Schedule Trigger interval to match the workflow being monitored.\n4. Run the workflow once to activate the monitor; test a missed run to confirm the Telegram alert and recovery message.\n\n### Customization\nUse one FlowPulse monitor per workflow. Keep the grace period large enough for normal run variance.",
+        "height": 520,
+        "width": 600,
+        "color": 4
       },
       "id": "4d5e6f70-8192-4c0d-9e2f-3a4b5c6d7e8f",
-      "name": "FlowPulse Setup Notes",
+      "name": "FlowPulse Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-460, 0]
+      "position": [-760, -220]
+    },
+    {
+      "parameters": {
+        "content": "### Success path\nSchedule Trigger -> HTTP Request with `?status=ok`.",
+        "height": 100,
+        "width": 440,
+        "color": 5
+      },
+      "id": "5e6f7081-92a3-4c0d-9e1f-3a4b5c6d7e8f",
+      "name": "Success Path Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -130]
     },
     {
       "parameters": {
@@ -42,6 +55,19 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "content": "### Failure path\nError Trigger -> HTTP Request with `?status=fail`.",
+        "height": 100,
+        "width": 440,
+        "color": 5
+      },
+      "id": "6f708192-a3b4-4d0e-8f2a-4b5c6d7e8f90",
+      "name": "Failure Path Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, 360]
     },
     {
       "parameters": {},
