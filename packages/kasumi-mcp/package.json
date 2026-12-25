@@ -1,0 +1,36 @@
+{
+  "name": "kasumi-mcp",
+  "version": "0.1.0",
+  "description": "Zero-dependency stdio-to-Streamable-HTTP MCP proxy for Kasumi Lab: PublicPulse web provenance snapshots and Hyperliquid Smart-Money Signals.",
+  "mcpName": "io.kasumilab/kasumi-mcp",
+  "type": "module",
+  "bin": {
+    "kasumi-mcp": "./bin/kasumi-mcp.js"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "stdio",
+    "streamable-http",
+    "proxy",
+    "kasumi-lab",
+    "publicpulse",
+    "x402",
+    "hyperliquid"
+  ],
+  "author": "Kasumi Lab",
+  "homepage": "https://kasumi-lab.duckdns.org",
+  "license": "MIT"
+}

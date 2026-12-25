@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.kasumilab/kasumi-mcp",
+  "title": "Kasumi Lab MCP",
+  "description": "Kasumi Lab x402 MCP tools: public web provenance snapshots and Hyperliquid signals.",
+  "version": "0.1.0",
+  "websiteUrl": "https://kasumi-lab.duckdns.org",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "kasumi-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "KASUMI_MCP_URL",
+          "description": "Optional upstream MCP endpoint override (default: https://kasumi-lab.duckdns.org/mcp).",
+          "format": "string",
+          "isRequired": false
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kasumi-lab.duckdns.org/mcp"
+    }
+  ]
+}
