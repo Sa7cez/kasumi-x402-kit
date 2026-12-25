@@ -1,5 +1,7 @@
 # Kasumi x402 Kit
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-sa7cez-kasumi-x402-kit-17a7cb70/badge.svg)](https://www.tensorblock.co/mcp/servers/github-sa7cez-kasumi-x402-kit-17a7cb70)
+
 Open integration kit, zero-dependency MCP stdio proxy, n8n workflow template, and CI GitHub Action for Kasumi Lab's x402 v2 Base USDC services.
 
 ## Live Services
